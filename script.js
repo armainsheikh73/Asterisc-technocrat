@@ -92,17 +92,6 @@ function toggleAcc(trigger) {
     body.classList.remove('open');
   }
 }
-function toggleAcc(trigger) {
-  const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-  const body = trigger.nextElementSibling;
-  if (!isOpen) {
-    trigger.setAttribute('aria-expanded', 'true');
-    body.classList.add('open');
-  } else {
-    trigger.setAttribute('aria-expanded', 'false');
-    body.classList.remove('open');
-  }
-}
 
 // 👇 YAHAN ADD KARO 👇
 function toggleFaq(btn) {
@@ -122,13 +111,6 @@ function toggleFaq(btn) {
   body.classList.toggle('open', !isOpen);
 }
 // 👆 YAHAN TAK 👆
-
-function toggleNav(id) {
-  const item = document.getElementById(id);
-  const isOpen = item.classList.contains('open');
-  closeNavs();
-  if (!isOpen) item.classList.add('open');
-}
 
 function toggleNav(id) {
   const item = document.getElementById(id);
@@ -455,10 +437,19 @@ function initGalleryReveal() {
 }
 
 document.addEventListener('DOMContentLoaded', initGalleryReveal);
- function initGalleryAutoScroll() {
+
+/* ============================================================
+   GALLERY AUTO-SCROLL
+   Fixed: the rAF loop now only runs while the gallery track is
+   actually visible in the viewport (IntersectionObserver), instead
+   of running forever on every page. This removes the constant
+   layout reads/writes that were hurting mobile Performance score.
+   ============================================================ */
+function initGalleryAutoScroll() {
   const track = document.getElementById('work-gallery-track');
   if (!track) return;
   let paused = false;
+  let rafId = null;
 
   track.addEventListener('mouseenter', () => { paused = true; });
   track.addEventListener('mouseleave', () => { paused = false; });
@@ -471,38 +462,30 @@ document.addEventListener('DOMContentLoaded', initGalleryReveal);
         track.scrollLeft = 0;
       }
     }
-    requestAnimationFrame(step);
+    rafId = requestAnimationFrame(step);
   }
-  requestAnimationFrame(step);
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting && rafId === null) {
+          rafId = requestAnimationFrame(step);
+        } else if (!entry.isIntersecting && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      });
+    }, { threshold: 0.1 });
+    observer.observe(track);
+  } else {
+    rafId = requestAnimationFrame(step);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initGalleryAutoScroll);
 /* ============================================================
    WHAT WE THINK — Category filter
    ============================================================ */
-function filterThink(category, btnEl) {
-  document.querySelectorAll('.think-filter').forEach(b => b.classList.remove('active'));
-  btnEl.classList.add('active');
-
-  const featured = document.querySelector('.think-featured');
-  const cards = document.querySelectorAll('#think-grid .think-card');
-  const empty = document.getElementById('think-empty');
-  let visibleCount = 0;
-
-  if (featured) {
-    const match = category === 'all' || featured.dataset.category === category;
-    featured.classList.toggle('think-hidden', !match);
-    if (match) visibleCount++;
-  }
-
-  cards.forEach(card => {
-    const match = category === 'all' || card.dataset.category === category;
-    card.classList.toggle('think-hidden', !match);
-    if (match) visibleCount++;
-  });
-
-  if (empty) empty.style.display = visibleCount === 0 ? 'block' : 'none';
-}
 function filterThink(category, btnEl) {
   document.querySelectorAll('.think-filter').forEach(b => b.classList.remove('active'));
   btnEl.classList.add('active');
@@ -551,5 +534,3 @@ function initBeforeAfterSlider() {
   slider.addEventListener('touchmove', e => { if (dragging) setPosition(e.touches[0].clientX); });
   slider.addEventListener('touchend', () => { dragging = false; });
 }
-
- 
