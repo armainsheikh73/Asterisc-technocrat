@@ -118,6 +118,7 @@
         <a onclick="showPage('internship')">Internships</a>
       </div>
     </div>
+    
 
     <div class="nav-item" id="ni-contact">
       <button class="nav-link" onclick="showPage('contact'); closeNavs()">Contact Us</button>
@@ -185,6 +186,7 @@
         <a onclick="showPage('internship'); closeMobileMenu();">Internships</a>
       </div>
     </details>
+    
 
     <a onclick="showPage('contact'); closeMobileMenu();">Contact Us</a>
 
@@ -590,7 +592,7 @@
       <div class="think-section-label">Featured</div>
       <div class="think-featured" data-category="Strategy" onclick="return false;">
         <div class="think-featured-media">
-          <img src="13.jpg" alt="Client brief se live website tak" loading="lazy" />
+          <img src="Think.png" alt="Client brief se live website tak" loading="lazy" />
         </div>
         <div class="think-featured-body">
           <div class="think-tag-pill">Strategy</div>
@@ -715,25 +717,24 @@
 
    <!-- JOB SEARCH BAR -->
 <div class="job-search-wrap">
-  
   <div class="job-search-bar">
     <div class="job-search-field">
       <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="6" stroke-width="1.6" fill="none"/><line x1="14" y1="14" x2="18" y2="18" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <input type="text" placeholder="Search for jobs by skill or keyword" />
+      <input type="text" id="jr-search-input" placeholder="Search for jobs by skill or keyword" />
     </div>
 
     <div class="job-search-divider"></div>
 
     <div class="job-search-field job-search-select">
       <svg viewBox="0 0 20 20"><path d="M10 18s6-5.5 6-10a6 6 0 1 0-12 0c0 4.5 6 10 6 10Z" stroke-width="1.4" fill="none"/><circle cx="10" cy="8" r="2" stroke-width="1.4" fill="none"/></svg>
-      <select>
+      <select id="jr-location-select">
         <option>Location</option>
         <option>Nagpur</option>
         <option>Remote</option>
       </select>
     </div>
 
-    <button class="job-search-btn">
+    <button class="job-search-btn" id="jr-search-btn">
       Search
       <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -742,6 +743,21 @@
 
   <div class="inner-page inner-page-no-top">
     <div class="page-container">
+            <!-- OPEN POSITIONS -->
+      <div class="jr-section" id="open-positions">
+        <div class="section-label">Open Positions</div>
+        <div class="section-heading">Find the role that fits you</div>
+
+        <div class="jr-filters" id="jr-filters"></div>
+
+        <p class="jr-count" id="jr-count"></p>
+        <div class="jr-grid" id="jr-grid"></div>
+
+        <div class="jr-footer-note">
+          Don't see your role? Send your resume to
+          <a href="mailto:hello@asterisc.in">hello@asterisc.in</a> and we'll keep it on file.
+        </div>
+      </div>
 
       <!-- LIFE AT ASTERICS / CULTURE GALLERY -->
       <div class="life-at-asterics-band">
@@ -751,15 +767,15 @@
         <h2 class="lta-heading">Life At Asterics</h2>
         <div class="lta-grid">
           <div class="lta-card" onclick="openGalleryLightbox(this)">
-            <img src="16.jpg" alt="Team Culture" loading="lazy" />
+            <img src="team-culture.jpeg" alt="Team Culture" loading="lazy" />
             <div class="lta-caption" style="background:#0f7a5c;">Team Culture</div>
           </div>
           <div class="lta-card" onclick="openGalleryLightbox(this)">
-            <img src="internship.jpg" alt="Learning & Growth" loading="lazy" />
+            <img src="learning-growth.png" alt="Learning & Growth" loading="lazy" />
             <div class="lta-caption" style="background:#b8720c;">Learning &amp; Growth</div>
           </div>
           <div class="lta-card" onclick="openGalleryLightbox(this)">
-            <img src="first .jpg" alt="Celebrations" loading="lazy" />
+            <img src="celebration.png" alt="Celebrations" loading="lazy" />
             <div class="lta-caption" style="background:#1560a8;">Celebrations</div>
           </div>
         </div>
@@ -821,7 +837,7 @@
 <div class="section-heading">Where our team does its best work</div>
 <div class="asterics-showcase-grid">
   <div class="asc-card asc-tall" onclick="showPage('career')">
-    <img src="11.jpg" alt="Why join Asterics" loading="lazy" />
+    <img src="whyjoin.png" alt="Why join Asterics" loading="lazy" />
     <div class="asc-caption">
       <span>Why join Asterics</span>
       <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h12M12 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -830,14 +846,14 @@
 
   <div class="asc-col">
     <div class="asc-card" onclick="showPage('career')">
-      <img src="12.jpg" alt="Life at Asterics" loading="lazy" />
+      <img src="lifeat.jpeg" alt="Life at Asterics" loading="lazy" />
       <div class="asc-caption">
         <span>Life at Asterics</span>
         <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h12M12 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
     </div>
     <div class="asc-card">
-      <img src="13.jpg" alt="Meet our people" loading="lazy" />
+      <img src="meetourpeople.png" alt="Meet our people" loading="lazy" />
       <div class="asc-caption">
         <span>Meet our people</span>
         <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h12M12 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -949,10 +965,10 @@
     </div>
 
     <div class="hiring-actions">
-      <button class="hiring-apply-btn" onclick="showPage('contact')">
-        <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Apply now
-      </button>
+      <button class="hiring-apply-btn" onclick="document.getElementById('open-positions').scrollIntoView({behavior:'smooth'})">
+  <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Apply now
+</button>
       <div class="hiring-contact">
         <svg viewBox="0 0 15 15"><path d="M2 2.5C2 2.5 3.5 2 4.5 4.5C5.5 7 5 8 5 8C5 8 6.5 10.5 9 11.5C9 11.5 10 11 11.5 10C13 9 13.5 11 13.5 11L12.5 13C12.5 13 5 13.5 2 5.5L2 2.5Z" stroke-width="1.2" stroke-linejoin="round"/></svg>
         <span>Call to know more<strong>+91-7744822228</strong></span>
@@ -961,7 +977,7 @@
   </div>
 
   <div class="hiring-banner-right">
-    <img src="hireing.jpg" alt="Asterics Technocart team" loading="lazy" />
+    <img src="Hiring.png" alt="Asterics Technocart team" loading="lazy" />
     <div class="hiring-follow-tag">
       <span>Follow us</span>
       <div class="hiring-follow-icons">
@@ -1015,6 +1031,7 @@
   </div>
 
 </div>
+
 
 <!-- INTERNSHIP -->
  <div id="page-internship" class="page">

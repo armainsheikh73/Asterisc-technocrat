@@ -534,3 +534,187 @@ function initBeforeAfterSlider() {
   slider.addEventListener('touchmove', e => { if (dragging) setPosition(e.touches[0].clientX); });
   slider.addEventListener('touchend', () => { dragging = false; });
 }
+/* ===== OPEN POSITIONS ===== */
+const JR_JOBS = [
+  {
+    title: "Frontend Developer", dept: "Engineering", location: "Nagpur", type: "Full-time", exp: "0–2 years",
+    desc: "Build fast, responsive interfaces for real client projects.",
+    skills: ["HTML5, CSS3, JavaScript", "React", "Responsive design", "Git basics"],
+    resp: ["Convert designs into clean code", "Integrate backend APIs", "Fix bugs and improve performance"]
+  },
+  {
+    title: "Java Backend Developer", dept: "Engineering", location: "Nagpur", type: "Full-time", exp: "1–3 years",
+    desc: "Design and build secure, scalable APIs and server-side logic.",
+    skills: ["Core Java, Spring Boot", "MySQL / MongoDB", "REST API design", "Git"],
+    resp: ["Develop and maintain APIs", "Optimise database queries", "Write clean, tested code"]
+  },
+  {
+    title: "Android Developer", dept: "Engineering", location: "Nagpur", type: "Full-time", exp: "0–2 years",
+    desc: "Build native Android apps using Java and Kotlin.",
+    skills: ["Java / Kotlin", "Android Studio", "REST APIs, Firebase", "Material UI"],
+    resp: ["Develop new app features", "Integrate APIs", "Publish and maintain apps"]
+  },
+  {
+    title: "Digital Marketing Executive", dept: "Marketing", location: "Nagpur", type: "Full-time", exp: "0–2 years",
+    desc: "Grow brands online through SEO, social media and ad campaigns.",
+    skills: ["SEO basics", "Social media marketing", "Google / Meta Ads", "Analytics & reporting"],
+    resp: ["Plan and run campaigns", "Track and report results", "Create content calendars"]
+  },
+  {
+    title: "UI / Graphic Designer", dept: "Design", location: "Remote", type: "Full-time", exp: "0–2 years",
+    desc: "Create logos, social creatives and clean UI designs for clients.",
+    skills: ["Figma", "Photoshop / Illustrator", "Branding basics", "Portfolio required"],
+    resp: ["Design brand and marketing assets", "Create wireframes and UI screens", "Work with developers"]
+  },
+  {
+    title: "HR / Talent Associate", dept: "HR", location: "Nagpur", type: "Full-time", exp: "0–2 years",
+    desc: "Handle recruitment, onboarding and employee engagement.",
+    skills: ["Communication skills", "Candidate sourcing", "Interview coordination", "MS Excel / Sheets"],
+    resp: ["Screen candidates", "Schedule interviews", "Support onboarding"]
+  }
+];
+
+const JOBS_API_URL = "https://script.google.com/macros/s/AKfycbyC7Gfhs41aQ73Y6uvmIihtvyMPaweQzW3rOEwwt_SE-tNHuD7YB-SnStaUbXiBFrXK/exec";
+
+(function () {
+  const grid = document.getElementById('jr-grid');
+  if (!grid) return;
+
+  const chips = document.getElementById('jr-filters');
+  const countEl = document.getElementById('jr-count');
+  const searchInput = document.getElementById('jr-search-input');
+  const locSelect = document.getElementById('jr-location-select');
+  const searchBtn = document.getElementById('jr-search-btn');
+  const CACHE_KEY = 'asterisc_jobs_cache';
+
+  let jobs = [];
+  let activeDept = 'all';
+  let hasRendered = false;
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function buildFilters() {
+    const depts = [...new Set(jobs.map(j => j.dept).filter(Boolean))];
+    if (activeDept !== 'all' && !depts.includes(activeDept)) activeDept = 'all';
+
+    chips.innerHTML = ['all', ...depts].map(d =>
+      `<button class="jr-chip${d === activeDept ? ' active' : ''}" data-dept="${esc(d)}">${d === 'all' ? 'All roles' : esc(d)}</button>`
+    ).join('');
+
+    if (locSelect) {
+      const current = locSelect.value;
+      const locs = [...new Set(jobs.map(j => j.location).filter(Boolean))];
+      locSelect.innerHTML = '<option>Location</option>' + locs.map(l => `<option>${esc(l)}</option>`).join('');
+      if (locs.includes(current)) locSelect.value = current;
+    }
+  }
+
+  function renderJobs() {
+    hasRendered = true;
+    const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+    const loc = locSelect ? locSelect.value : 'Location';
+
+    const items = jobs.filter(j =>
+      (activeDept === 'all' || j.dept === activeDept) &&
+      (loc === 'Location' || j.location === loc) &&
+      (!q || (j.title + ' ' + j.desc + ' ' + j.skills.join(' ')).toLowerCase().includes(q))
+    );
+
+    countEl.textContent = items.length + ' open role' + (items.length === 1 ? '' : 's');
+
+    if (!jobs.length) {
+      grid.innerHTML = '<p class="jr-empty">No open positions right now. Send your resume to hello@asterisc.in and we\'ll keep it on file.</p>';
+      return;
+    }
+    if (!items.length) {
+      grid.innerHTML = '<p class="jr-empty">No roles match your search. Try a different filter.</p>';
+      return;
+    }
+
+    grid.innerHTML = items.map((j, i) => `
+      <article class="jr-card">
+        <h3>${esc(j.title)}</h3>
+        <div class="jr-tags">
+          ${[j.dept, j.location, j.type, j.exp].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('')}
+        </div>
+        <p class="jr-desc">${esc(j.desc)}</p>
+        <div class="jr-details" id="jr-det-${i}">
+          ${j.skills.length ? `<h4>Skills required</h4><ul>${j.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+          ${j.resp.length ? `<h4>Responsibilities</h4><ul>${j.resp.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+        </div>
+        <div class="jr-actions">
+          <button class="jr-apply" data-role="${esc(j.title)}">Apply now</button>
+          <button class="jr-toggle" data-target="jr-det-${i}">View details</button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function setJobs(list) {
+    jobs = list;
+    buildFilters();
+    renderJobs();
+  }
+
+  // department chips
+  chips.addEventListener('click', e => {
+    if (!e.target.classList.contains('jr-chip')) return;
+    chips.querySelectorAll('.jr-chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+    activeDept = e.target.dataset.dept;
+    renderJobs();
+  });
+
+  // card buttons
+  grid.addEventListener('click', e => {
+    if (e.target.classList.contains('jr-toggle')) {
+      const box = document.getElementById(e.target.dataset.target);
+      const open = box.classList.toggle('open');
+      e.target.textContent = open ? 'Hide details' : 'View details';
+    }
+    if (e.target.classList.contains('jr-apply')) {
+      const role = e.target.dataset.role;
+      showPage('contact');
+      setTimeout(() => {
+        const subject = document.getElementById('cf-subject');
+        const msg = document.getElementById('cf-message');
+        if (subject) subject.value = 'Career opportunity';
+        if (msg) msg.value = 'Hello Asterisc team,\n\nI would like to apply for the ' + role +
+          ' position.\n\nExperience:\nResume link:\n';
+      }, 50);
+    }
+  });
+
+  if (searchInput) searchInput.addEventListener('input', renderJobs);
+  if (locSelect) locSelect.addEventListener('change', renderJobs);
+  if (searchBtn) searchBtn.addEventListener('click', () => {
+    renderJobs();
+    const target = document.getElementById('open-positions');
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---- load roles: cache first, then Google Sheet, backup if it fails ---- */
+  try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (Array.isArray(cached)) setJobs(cached);
+  } catch (e) {}
+
+  if (!hasRendered) {
+    countEl.textContent = 'Loading open roles…';
+    grid.innerHTML = '';
+  }
+
+  if (JOBS_API_URL && !JOBS_API_URL.startsWith('PASTE')) {
+    fetch(JOBS_API_URL)
+      .then(r => r.json())
+      .then(list => {
+        if (!Array.isArray(list)) throw new Error('Bad data');
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(list)); } catch (e) {}
+        setJobs(list);
+      })
+      .catch(() => { if (!hasRendered) setJobs(typeof JR_JOBS !== 'undefined' ? JR_JOBS : []); });
+  } else {
+    setJobs(typeof JR_JOBS !== 'undefined' ? JR_JOBS : []);
+  }
+})();
